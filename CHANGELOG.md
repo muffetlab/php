@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.2](https://github.com/muffetlab/php/compare/v1.0.1...v1.0.2) (2026-11-26)
+
+### Bug Fixes
+
+* **os-cve:** re-review stale krb5 and libzstd trixie rows after base refresh ([64fe183](https://github.com/muffetlab/php/commit/64fe18330f7e670ef171188d3d901992261a3db0))
+* **os-cve:** register CVE-2026-107494 and CVE-2026-124709 for openssl on trixie ([2132c38](https://github.com/muffetlab/php/commit/2132c38643d2784a5dba17f21616306d07f375de))
+* **os-cve:** register CVE-2026-124851 for libzstd on bookworm and trixie ([4f2aed2](https://github.com/muffetlab/php/commit/4f2aed2ca0f720227b606b802e5410a0bfefe17c))
+* refresh source pins and Debian base digests after upstream drift ([f7e6307](https://github.com/muffetlab/php/commit/f7e6307533cef719c8c7c539f47ae5f25f9999be))
+
 ## [1.0.1](https://github.com/muffetlab/php/compare/v1.0.0...v1.0.1) (2026-11-16)
 
 ### Bug Fixes
