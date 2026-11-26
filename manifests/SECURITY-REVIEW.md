@@ -38,7 +38,7 @@ build, and, just as importantly, what could not.
 | Per-series branches | `PHP-<series>-security-backports` (note: `PHP-7.2-Security-backports` capitalises `S`), plus `PHP-5.6-security-backports-openssl11` |
 | Tag style | one annotated tag per series, named after **official PHP's last release** for that series (5.6.40, 7.0.33, 7.1.33, 7.2.34, 7.3.33, 7.4.33, 8.0.30, 8.1.34) |
 | Verification method | `git ls-remote --tags` and the GitHub commits/branches API. A manifest pins the **peeled** commit (`refs/tags/<tag>^{}`), which is the object the build checks out by SHA. `tools/check-pin-drift.sh` repeats this comparison on every CI run. |
-| Verified on | 2026-10-30 |
+| Verified on | 2026-11-26 |
 
 Official `php/php-src` made its last release for all eight series: 5.6.40 and
 7.0.33 (2019-01-10), 7.1.33 (2019-10-24), 7.2.34 (2020-10-01), 7.3.33
@@ -49,45 +49,85 @@ builds from the backports branch even for 8.0 and 8.1.
 ### Pin table
 
 Each row states the pin, the branch it comes from, and whether that branch has
-moved since. "Head == pin" was established on 2026-10-30 by resolving the branch
-head and the tag's peeled commit and comparing them.
+moved since. "Head == pin" was re-established on 2026-11-26 by resolving the
+branch head and the tag's peeled commit and comparing them; the pins moved with
+the 2026-11-20 branch rebases recorded in *Pin refresh 2026-11-26* below.
 
 | Version | Tag | Pinned commit (peeled) | Branch | Head == pin | Head commit date |
 | --- | --- | --- | --- | --- | --- |
-| 5.6 | 5.6.40 | `31b896540a30a5d170797a1171b04dd872b88c5b` | `PHP-5.6-security-backports-openssl11` | yes | 2026-10-24 |
-| 7.0 | 7.0.33 | `67a075e9b509891ae7b95e8ff48e73c16f63a19d` | `PHP-7.0-security-backports` | yes | 2026-10-24 |
-| 7.1 | 7.1.33 | `b170cdd5baaf5c6b1efd4e78f9a668f10acebc28` | `PHP-7.1-security-backports` | yes | 2026-10-24 |
-| 7.2 | 7.2.34 | `591bc8d42c53199ad7fe8298dce65701006a2abf` | `PHP-7.2-Security-backports` | yes | 2026-10-24 |
-| 7.3 | 7.3.33 | `34456d7558a6a1741fab48074c0c42d89b4834ac` | `PHP-7.3-security-backports` | yes | 2026-10-24 |
-| 7.4 | 7.4.33 | `9f3f6763497aa556d3fc56df7e66f44b8de49815` | `PHP-7.4-security-backports` | yes | 2026-10-19 |
-| 8.0 | 8.0.30 | `190a0202b4601d3066088ba913c2f1bda921ad8c` | `PHP-8.0-security-backports` | yes | 2026-10-19 |
-| 8.1 | 8.1.34 | `ae65ef4b9ede39ef9923643b741a89c23a2e1c7a` | `PHP-8.1-security-backports` | yes | 2026-10-19 |
+| 5.6 | 5.6.40 | `25fce28ca29c7bea677695e50c5ed52139122d20` | `PHP-5.6-security-backports-openssl11` | yes | 2026-11-24 |
+| 7.0 | 7.0.33 | `421d8fd17a77fbb7c6c9dd4effeccd904025872d` | `PHP-7.0-security-backports` | yes | 2026-10-21 |
+| 7.1 | 7.1.33 | `19db02dfc0c93c3dcddf34df282ee6db125203df` | `PHP-7.1-security-backports` | yes | 2026-10-21 |
+| 7.2 | 7.2.34 | `31b9324026a97a5255ffa24107c48c6e2a9c0a8b` | `PHP-7.2-Security-backports` | yes | 2026-10-21 |
+| 7.3 | 7.3.33 | `2013f21a26a5d3d3adefc2a6f903ff28ad2334e6` | `PHP-7.3-security-backports` | yes | 2026-10-21 |
+| 7.4 | 7.4.33 | `9608f3152844986efc1ce94e9a4a603e252f58de` | `PHP-7.4-security-backports` | yes | 2026-10-21 |
+| 8.0 | 8.0.30 | `5d85325de4b739456646af9ac824015bb250b293` | `PHP-8.0-security-backports` | yes | 2026-10-21 |
+| 8.1 | 8.1.34 | `585c0ef8e836db7603181762c86bcd330c005abb` | `PHP-8.1-security-backports` | yes | 2026-10-21 |
+
+### Pin refresh 2026-11-26: rebased branches and the November backport wave
+
+`upstream-drift` run 45604064225 (2026-11-25) found all eight release tags
+re-pointed: the maintainer rebased every series branch on 2026-11-20 and folded
+in the November PHP security-backport wave. The table above is the new pin set,
+and each branch head equals its pin. What was reviewed before
+`PATCHSET_APPROVED` was re-recorded:
+
+- **Nothing previously reviewed was dropped.** For each series the GitHub
+  compare API was run in both directions (`old...new` and `new...old`); every
+  commit subject of the old pin — the October maintenance queue (ICU 70.1, the
+  minimal OpenSSL 3.0 patch, bug #79589, `ZEND_SIGNED_MULTIPLY_LONG` and
+  pthreads cross-compiling on 5.6, ITIMER_REAL timeouts, GH-14834, the
+  `register`-keyword removal, the libxml2 2.13.2 backport, OpenSSL 4
+  compatibility, the ldap default-host change on 5.6) and the bailout fix —
+  reappears in the new history, rebased with its original date. The rebased
+  bailout commits carry the same file counts as the 2026-10-30 review recorded
+  (13/16/16/16/17/17/17/23); 7.2 and 7.3 each gained a follow-up "missing in
+  previous Avoid state corruption via bailout" commit.
+- **What is new** is the wave itself: 29 (5.6), 33 (7.0), 32 (7.1), 33 (7.2),
+  33 (7.3), 16 (7.4), 15 (8.0) and 14 (8.1) distinct GHSA fixes, NEWS merges
+  from the 8.1.31–8.1.34, 8.2.31–8.2.34 and 8.3.19 releases, and their test
+  adaptations — 131–245 files changed net per series.
+- **What this does not establish:** parity was checked at commit-subject and
+  file-count level, not hunk by hunk, and the new GHSA hunks were not read line
+  by line. The CI chain run on the new pins is the build/test evidence for this
+  refresh, as the 2026-11-01 run was for the previous pins.
+
+Base digests moved with the pins, as resolved by the same drift run:
+`debian:bookworm-slim` `734a72b3… → e67eeead…` (7.0–7.3) and
+`debian:trixie-slim` `a72b4433… → 8aa5a7bf…` (7.4–8.1). 5.6's frozen
+`bullseye-slim` digest is current and unchanged; `OPENSSL_ROUTE` is untouched
+everywhere.
 
 ### CVE-2026-109618 / CVE-2026-109619 in the pinned commits
 
-All eight pins are the tip of their series branch, and the head commit of every
-one is the bailout/state-corruption fix. Read from upstream commit metadata:
+All eight pins are the tip of their series branch, and the
+bailout/state-corruption fix is present in every pinned history. At the
+2026-10-30 review it was the head commit of each pin; after the 2026-11-20
+rebases it sits mid-history and 5.6–7.3 changed route (see the table and the
+note below). Read from upstream commit metadata:
 
-| Version | Head commit subject | Stated provenance | Files touched |
+| Version | Bailout commit subject | Stated provenance | Files touched |
 | --- | --- | --- | --- |
-| 5.6 | Avoid state corruption via bailout on PHP 5.6 | "Apply the Sury Debian source patch for CVE-2026-109618 and CVE-2026-109619 to PHP 5.6" | 13 |
-| 7.0 | … on PHP 7.0 | same, Sury Debian source patch | 16 |
-| 7.1 | … on PHP 7.1 | same, Sury Debian source patch | 16 |
-| 7.2 | … on PHP 7.2 | same, Sury Debian source patch | 16 |
-| 7.3 | … on PHP 7.3 | same, Sury Debian source patch | 17 |
-| 7.4 | Avoid state corruption via bailout | "Minimal mitigation for EOL version"; `Fix GHSA-w8hw-w9fx-j79w (CVE-2026-109618)`, `Fix GHSA-6wmf-4rv5-p3rp (CVE-2026-109619)`; cherry-picked from upstream `1d7dec178a094e6e75b229ce22754045f8c6070a` | 17 |
-| 8.0 | as 7.4 | as 7.4 | 17 |
-| 8.1 | as 7.4 | as 7.4 | 23 (under `Zend/` and `ext/opcache/`) |
+| 5.6 | Avoid state corruption via bailout | "Minimal mitigation for EOL version"; `Fix GHSA-w8hw-w9fx-j79w (CVE-2026-109618)`, `Fix GHSA-6wmf-4rv5-p3rp (CVE-2026-109619)`; "Backported from the PHP 7.4 version" with a per-version adaptation list; cherry-picked from 7.4's bailout commit | 13 |
+| 7.0 | … same subject | as 5.6, adapted for the pre-7.2 shutdown paths | 16 |
+| 7.1 | … same subject | as 7.0 | 16 |
+| 7.2 | … same subject | cherry-picks of the 7.4 and 7.3 bailout commits, plus a follow-up "missing in previous" commit | 16 (+1) |
+| 7.3 | … same subject | cherry-pick of the 7.4 bailout commit, plus a follow-up "missing in previous" commit | 17 (+1) |
+| 7.4 | Avoid state corruption via bailout | "Minimal mitigation for EOL version"; same GHSA/CVE labels; cherry-picked from upstream `b62095c75da776f46b917a8e2a750d6a21d82a99` | 17 |
+| 8.0 | as 7.4 | as 7.4 (own upstream cherry-pick) | 17 |
+| 8.1 | as 7.4 | as 7.4 (own upstream cherry-pick) | 23 (under `Zend/` and `ext/opcache/`) |
 
-Both co-author lines name upstream fix authors (Arnaud Le Blanc, Ilija Tovilo),
-so this is the same work as the official fix, carried by two different routes:
-5.6–7.3 take it from Debian/Sury's patch queue, 7.4+ cherry-pick php/php-src
-directly. Three caveats that must survive into any release decision:
+The rebased messages name upstream fix author Ilija Tovilo as co-author, so
+this is the same work as the official fix. The 2026-10-30 review found 5.6–7.3
+carrying it from Debian/Sury's patch queue while 7.4+ cherry-picked php/php-src
+directly; after the rebase every series traces to the php/php-src mitigation
+through the 7.4 commit, and the two-route split is gone. Three caveats that
+must survive into any release decision:
 
-1. Upstream labels the 7.4+ variant a **minimal mitigation**, and the 5.6–7.3
-   variant is a downstream (distro) patch rather than the php/php-src commit
-   itself. Whether either is sufficient for a given deployment is a reviewer's
-   call, not something this table can settle.
+1. Upstream labels the fix a **minimal mitigation** for EOL versions, and
+   5.6–7.3 reach it through a backport of the 7.4 commit rather than the
+   php/php-src commit itself. Whether that is sufficient for a given deployment
+   is a reviewer's call, not something this table can settle.
 2. "Present in the commit" was established from commit messages, `GHSA`/CVE
    identifiers and file lists. No hunk here was read line by line.
 3. No test targets these hunks specifically. Every series has since been built and
