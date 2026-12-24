@@ -565,29 +565,31 @@ RUN set -eux; \
     # shellcheck disable=SC2086 \
     ./configure $configure_flags; \
     make -j"$(nproc)"; \
-    # `make install` also installs the PEAR environment, and PHP 5.6's \
-    # install-pear target fetches http://pear.php.net/install-pear-nozlib.phar \
-    # whenever the phar is not already in the tree -- through PHP's own fopen() \
-    # stream: no retries, a 60 s SSL handshake timeout, no digest check. The \
-    # target prefers a local copy, so fetching it here with curl --retry removes \
-    # the flake without touching the pinned source; curl is in the toolchain \
-    # list for exactly this reason. \
+    # `make install` also installs the PEAR environment: PHP's install-pear \
+    # target uses a local pear/install-pear-nozlib.phar if present, otherwise \
+    # fetches the URL baked into the pinned source's pear/Makefile.frag. All \
+    # eight pins now point that target at a fixed pearweb_phars Git revision \
+    # because pear.php.net started returning HTTP 200 with an empty body. \
+    # Fetch the same pinned PHAR here with curl --retry so a network hiccup \
+    # does not break the build, and refuse an empty response -- a 0-byte phar \
+    # would poison the local copy and leave /opt/php/bin/pear missing while \
+    # make install still succeeds. curl is in the toolchain for this reason. \
     # \
-    # What this deliberately does NOT do is set a digest policy. The installer \
-    # is a third-party artifact with no reviewed pin, so the observed sha256 is \
-    # recorded in /opt/php/BUILD-PEAR and merged into BUILD-PROVENANCE for \
-    # reviewers to compare across builds; making the build *require* a specific \
-    # digest is a human decision, the same way BASE_IMAGE digests and \
-    # PATCHSET_APPROVED are. \
-    if [ ! -f pear/install-pear-nozlib.phar ]; then \
+    # What this deliberately does NOT do is set a sha256 policy on the phar: \
+    # the revision is pinned upstream, and the observed sha256 is recorded in \
+    # /opt/php/BUILD-PEAR and merged into BUILD-PROVENANCE for reviewers to \
+    # compare across builds; requiring a specific digest is a separate human \
+    # decision, the same way BASE_IMAGE digests and PATCHSET_APPROVED are. \
+    if [ ! -s pear/install-pear-nozlib.phar ]; then \
       curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
         --max-time 180 -o pear/install-pear-nozlib.phar \
-        http://pear.php.net/install-pear-nozlib.phar; \
+        https://raw.githubusercontent.com/pear/pearweb_phars/72aa5f771f56aaf826641b21159453f993e44450/install-pear-nozlib.phar; \
     fi; \
+    [ -s pear/install-pear-nozlib.phar ]; \
     { \
       echo "pear_installer_sha256=$(sha256sum pear/install-pear-nozlib.phar | awk '{print $1}')"; \
-      echo "pear_installer_source=http://pear.php.net/install-pear-nozlib.phar"; \
-      echo "pear_installer_pinned=no (digest recorded, not required)"; \
+      echo "pear_installer_source=https://raw.githubusercontent.com/pear/pearweb_phars/72aa5f771f56aaf826641b21159453f993e44450/install-pear-nozlib.phar"; \
+      echo "pear_installer_pinned=yes (pearweb_phars commit; digest recorded, not required)"; \
     } > /opt/php/BUILD-PEAR; \
     cat /opt/php/BUILD-PEAR; \
     make install; \

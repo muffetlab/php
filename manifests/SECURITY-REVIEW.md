@@ -166,6 +166,21 @@ CI verification suite (smoke, extensions, Composer, OS CVE gate) and
 [`OS-CVE-STATUS.md`](OS-CVE-STATUS.md) must be re-checked against the new
 bookworm/trixie package closure before a release is cut from these manifests.
 
+### 2026-12-24 CI follow-up: PEAR installer prefetch aligned with the pin
+
+The first CI build on these pins failed at the PECL step with
+`/opt/php/bin/pear: not found`. Cause: the Dockerfile prefetched
+`http://pear.php.net/install-pear-nozlib.phar` into
+`pear/install-pear-nozlib.phar` before `make install`, and that endpoint now
+returns HTTP 200 with a 0-byte body (verified directly). The empty local copy
+pre-empted the pinned `pear/Makefile.frag`'s own fetch from `pearweb_phars`,
+so PEAR was never installed. The Dockerfile now prefetches the same fixed
+`pearweb_phars` revision as upstream, requires `-s` (non-empty) before
+continuing, and records that URL in `BUILD-PEAR` with
+`pear_installer_pinned=yes`. No manifest pin changed; the verification chain
+must be re-run on this Dockerfile to re-establish `tested-in-CI` for the new
+pins and bases.
+
 ### CVE-2026-109618 / CVE-2026-109619 in the pinned commits
 
 All eight pins are the tip of their series branch, and the
