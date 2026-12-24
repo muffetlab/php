@@ -7,7 +7,10 @@ All notable changes to this project will be documented in this file. See [commit
 ### Bug Fixes
 
 * fetch pinned PEAR installer phar to avoid empty pear.php.net response ([fa9a2e8](https://github.com/muffetlab/php/commit/fa9a2e8dd90c221fdc330012b895a60cb4761a95))
+* **os-cve:** register bookworm/trixie CVEs and re-review stale rows ([7aeab98](https://github.com/muffetlab/php/commit/7aeab9894f9eee7a5660dfcdea5888830dd52fbc))
+* **os-cve:** register trixie sqlite3 CVEs and re-review openssl rows ([43b4dfd](https://github.com/muffetlab/php/commit/43b4dfd3a820ef09b88233bddba7681aaab6e732))
 * refresh source pins and Debian base digests after December upstream drift ([0fd3109](https://github.com/muffetlab/php/commit/0fd3109c12037b6cd8056455750448a4fa6853d3))
+* register frozen bullseye CVEs and bump Composer installer pin ([b6d7021](https://github.com/muffetlab/php/commit/b6d702115eb0390c233effa34f5fdb1a74b2d4a4))
 
 ## [1.0.2](https://github.com/muffetlab/php/compare/v1.0.1...v1.0.2) (2026-11-26)
 
