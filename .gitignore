@@ -1,5 +1,6 @@
 .DS_Store
 .trae/
+.workbuddy/
 # release artifacts
 *.tar.gz
 # generated file is committed on purpose (CI checks drift); keep no backups
