@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.0.3](https://github.com/muffetlab/php/compare/v1.0.2...v1.0.3) (2026-12-24)
+
+### Bug Fixes
+
+* fetch pinned PEAR installer phar to avoid empty pear.php.net response ([fa9a2e8](https://github.com/muffetlab/php/commit/fa9a2e8dd90c221fdc330012b895a60cb4761a95))
+* refresh source pins and Debian base digests after December upstream drift ([0fd3109](https://github.com/muffetlab/php/commit/0fd3109c12037b6cd8056455750448a4fa6853d3))
+
 ## [1.0.2](https://github.com/muffetlab/php/compare/v1.0.1...v1.0.2) (2026-11-26)
 
 ### Bug Fixes
