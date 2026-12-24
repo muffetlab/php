@@ -38,7 +38,7 @@ build, and, just as importantly, what could not.
 | Per-series branches | `PHP-<series>-security-backports` (note: `PHP-7.2-Security-backports` capitalises `S`), plus `PHP-5.6-security-backports-openssl11` |
 | Tag style | one annotated tag per series, named after **official PHP's last release** for that series (5.6.40, 7.0.33, 7.1.33, 7.2.34, 7.3.33, 7.4.33, 8.0.30, 8.1.34) |
 | Verification method | `git ls-remote --tags` and the GitHub commits/branches API. A manifest pins the **peeled** commit (`refs/tags/<tag>^{}`), which is the object the build checks out by SHA. `tools/check-pin-drift.sh` repeats this comparison on every CI run. |
-| Verified on | 2026-11-26 |
+| Verified on | 2026-12-24 |
 
 Official `php/php-src` made its last release for all eight series: 5.6.40 and
 7.0.33 (2019-01-10), 7.1.33 (2019-10-24), 7.2.34 (2020-10-01), 7.3.33
@@ -49,20 +49,21 @@ builds from the backports branch even for 8.0 and 8.1.
 ### Pin table
 
 Each row states the pin, the branch it comes from, and whether that branch has
-moved since. "Head == pin" was re-established on 2026-11-26 by resolving the
-branch head and the tag's peeled commit and comparing them; the pins moved with
-the 2026-11-20 branch rebases recorded in *Pin refresh 2026-11-26* below.
+moved since. "Head == pin" was re-established on 2026-12-24 by resolving the
+branch head and the tag's peeled commit (`git ls-remote`) and comparing them;
+the pins moved with the 2026-12-18 branch tails recorded in *Pin refresh
+2026-12-24* below.
 
 | Version | Tag | Pinned commit (peeled) | Branch | Head == pin | Head commit date |
 | --- | --- | --- | --- | --- | --- |
-| 5.6 | 5.6.40 | `25fce28ca29c7bea677695e50c5ed52139122d20` | `PHP-5.6-security-backports-openssl11` | yes | 2026-11-24 |
-| 7.0 | 7.0.33 | `421d8fd17a77fbb7c6c9dd4effeccd904025872d` | `PHP-7.0-security-backports` | yes | 2026-10-21 |
-| 7.1 | 7.1.33 | `19db02dfc0c93c3dcddf34df282ee6db125203df` | `PHP-7.1-security-backports` | yes | 2026-10-21 |
-| 7.2 | 7.2.34 | `31b9324026a97a5255ffa24107c48c6e2a9c0a8b` | `PHP-7.2-Security-backports` | yes | 2026-10-21 |
-| 7.3 | 7.3.33 | `2013f21a26a5d3d3adefc2a6f903ff28ad2334e6` | `PHP-7.3-security-backports` | yes | 2026-10-21 |
-| 7.4 | 7.4.33 | `9608f3152844986efc1ce94e9a4a603e252f58de` | `PHP-7.4-security-backports` | yes | 2026-10-21 |
-| 8.0 | 8.0.30 | `5d85325de4b739456646af9ac824015bb250b293` | `PHP-8.0-security-backports` | yes | 2026-10-21 |
-| 8.1 | 8.1.34 | `585c0ef8e836db7603181762c86bcd330c005abb` | `PHP-8.1-security-backports` | yes | 2026-10-21 |
+| 5.6 | 5.6.40 | `04fbf9492ad4e7f443392f7a69622af95e3f1188` | `PHP-5.6-security-backports-openssl11` | yes | 2026-12-18 |
+| 7.0 | 7.0.33 | `a77ca9178c2ab613e3503ca9cf42327fa737b040` | `PHP-7.0-security-backports` | yes | 2026-12-18 |
+| 7.1 | 7.1.33 | `751a652c6ab96a2a6df14c7061c1a9e4bead307a` | `PHP-7.1-security-backports` | yes | 2026-12-18 |
+| 7.2 | 7.2.34 | `755b6d483efc536507f6b7feffaa9c1669782913` | `PHP-7.2-Security-backports` | yes | 2026-12-18 |
+| 7.3 | 7.3.33 | `bf7eb9c3f8027ef781e4e67f5459bc885d735690` | `PHP-7.3-security-backports` | yes | 2026-12-18 |
+| 7.4 | 7.4.33 | `16c792ffdee6416b21b9ceea71feb3ea56867647` | `PHP-7.4-security-backports` | yes | 2026-12-18 |
+| 8.0 | 8.0.30 | `27964b7474b63884b8c73239feefb6076919c9b8` | `PHP-8.0-security-backports` | yes | 2026-12-18 |
+| 8.1 | 8.1.34 | `437c350d6e0bb93eb7aadf69af6c5bd9573ccd95` | `PHP-8.1-security-backports` | yes | 2026-12-18 |
 
 ### Pin refresh 2026-11-26: rebased branches and the November backport wave
 
@@ -97,6 +98,73 @@ Base digests moved with the pins, as resolved by the same drift run:
 `debian:trixie-slim` `a72b4433… → 8aa5a7bf…` (7.4–8.1). 5.6's frozen
 `bullseye-slim` digest is current and unchanged; `OPENSSL_ROUTE` is untouched
 everywhere.
+
+### Pin refresh 2026-12-24: the December security wave and the PEAR installer pin
+
+`upstream-drift` run 51290951748 (check 2026-12-23 08:51:21 UTC, Issue #2)
+found all eight release tags re-pointed again. `git ls-remote` confirms every
+branch head equals its peeled tag commit, and the pin table above is the new
+set; `PATCHSET_APPROVED` is re-recorded for these commits. The GitHub compare
+API was run in both directions (`old...new`, `new...old`) for each series:
+
+- **Nothing previously reviewed was dropped.** Each series moved ahead by 92
+  (5.6), 75 (7.0), 73 (7.1), 72 (7.2), 72 (7.3), 58 (7.4), 58 (8.0) and 46
+  (8.1) commits, with 16, 15, 14, 15, 17, 14, 13 and 6 commits respectively
+  left behind by the rebase. All left-behind commits reappear in the new
+  history under a fresh SHA with their original subject and date, or under an
+  explicit successor. Three were renamed or split: the 5.6 Phar/ZTS cleanup
+  `0a13dd4886` (`ext/phar/tar.c`, `ext/phar/util.c`) split into
+  `0b7bbfe324` (`ext/phar/util.c`) and `960c29f6ec` ("Fix GHSA-j3wh-g957-2m85:
+  ZTS build", `ext/phar/tar.c`); "Restrict SOAP element lookups to XML element
+  nodes" on 7.2/7.3 was refined by `4e285e1273` / `174dda1c25`
+  ("ext/soap: fix DTD node being matched as an element", GH-25628, adding
+  `XML_ELEMENT_NODE` checks in `node_is_equal_ex()` and
+  `get_node_with_attribute_ex()`); and "Release the PostgreSQL conversion
+  buffer when escaping fails" became `56095738e5` / `d0dfe695d6` ("Fix
+  GHSA-hrwm-9436-5mv3: release the escaped string when escaping fails").
+  Net diff per series is 163–272 files.
+- **What is new** is the December wave, mostly dated 2026-11-30 → 2026-12-18 in
+  upstream commit metadata: `GHSA-626f-5vcj-8h2p` (request temp files left on
+  disk when a request ends abnormally, including a `zend_on_hard_exit` hook),
+  `GHSA-q8fm-p8fx-h6r6` (FPM `status.html` XSS via `innerHTML`, switched to
+  `textContent`), `GHSA-2j6r-mvv5-p6pf` (unbounded recursion in ext/soap schema
+  group/attributeGroup fix-up), `GHSA-q3c8-9r63-7m6r` (Apache request after an
+  included script bails out), `GHSA-r6x9-5r99-36j7` follow-ups on mysqlnd
+  prepare EOF error paths (5.6–7.2), `GHSA-8w5p-3fr7-83xp` (7.4 Windows
+  decoder `zend_bool`), `GHSA-jh9v-8282-q3w8` (7.4/8.0 Firebird BLOB read
+  failure), and `GHSA-2cjx-4p9f-p5vq` (8.1 late transition loops); plus
+  GH-24319 (atomic OPcache hash entry publication), FPM scoreboard
+  null-dereference and status-copy fixes (7.3–8.1), mysqlnd packet/scramble/
+  row/prepare hardening, FastCGI padding consumption on empty STDIN/PARAMS,
+  stream and Windows temp-file cleanup, the `apache2handler` test framework,
+  EOL-branch test adaptations, and NEWS from 8.2.37.
+- **Head commit of all eight branches is a supply-chain pin:**
+  `Pin the PEAR installer to a pearweb_phars commit` replaces
+  `http://pear.php.net/install-pear-nozlib.phar` with
+  `https://raw.githubusercontent.com/pear/pearweb_phars/72aa5f771f56aaf826641b21159453f993e44450/install-pear-nozlib.phar`
+  in `pear/Makefile.frag` (all three `wget`/`fetch`/`fetch.php` branches),
+  because the pear.php.net endpoint could return HTTP 200 with an empty body.
+  That is HTTPS plus a fixed revision for the installer PHAR, not a new
+  dependency.
+- **The bailout mitigation for CVE-2026-109618 / CVE-2026-109619 is still in
+  every pinned history** — it is not among the rebased-away commits in any
+  series — so the table and three caveats below continue to apply unchanged.
+- **What this does not establish:** parity was checked at commit-subject,
+  file-list and selective patch level, not hunk by hunk across all 163–272
+  changed files, and the December GHSA hunks were not read line by line. No
+  local Docker build, registry digest resolution or CI chain has run on these
+  exact pins and base digests at review time (this review machine has no
+  Docker Hub access); landing this commit triggers the CI chain that supplies
+  the build/test evidence.
+
+Base digests moved with the pins, as resolved by drift run 51290951748:
+`debian:bookworm-slim` `e67eeead… → 8fc23199…` (7.0–7.3) and
+`debian:trixie-slim` `8aa5a7bf… → faa19aad…` (7.4–8.1). 5.6's frozen
+`bullseye-slim` digest `e5b6442d…` is still current; `OPENSSL_ROUTE` is
+untouched everywhere. Following a Debian tag is a reviewed base change: the
+CI verification suite (smoke, extensions, Composer, OS CVE gate) and
+[`OS-CVE-STATUS.md`](OS-CVE-STATUS.md) must be re-checked against the new
+bookworm/trixie package closure before a release is cut from these manifests.
 
 ### CVE-2026-109618 / CVE-2026-109619 in the pinned commits
 
@@ -331,6 +399,9 @@ all eight series — `cli` and `fpm`, `amd64` and `arm64`, 32 legs — with
 `tests/smoke.sh` for each variant, `tests/extensions.sh` and `tests/composer.sh`
 passing on the image every leg built. That is precisely the condition this file
 set for the value: a real build with the extension and FPM assertions passing.
+The 2026-12-24 refresh moved every pin and seven base digests, so these rows
+carry the evidence of the last completed CI chain; the chain triggered by this
+refresh is what re-establishes `tested-in-CI` for the new pins and bases.
 
 What `tested-in-CI` does **not** claim, and what no row should be read as:
 
