@@ -58,7 +58,7 @@ collected_at=2026-11-03T00:00:00Z
 format=source|package|version
 curl|libcurl4|7.88.1-10+deb12u15
 sqlite3|libsqlite3-0|3.40.1-2+deb12u2
-zlib|zlib1g|1:1.2.13.dfsg-1
+zlib|zlib1g|1:1.2.13.dfsg-1+deb12u1
 openssl|libssl3|3.0.17-1~deb12u4
 EOF
 
@@ -397,11 +397,11 @@ want 'register cites that version from: published-image'
 want_json '"image_evidence":"published-image"'
 finish
 
-# 15. The real register: 99 rows, every group keyed and cited, no warning of any kind.
+# 15. The real register: 104 rows, every group keyed and cited, no warning of any kind.
 si evidence-real-register 0 "$WORK/bin/registered"
 want 'scan-image: clean'
 want '2 registered'
-want '99 row(s) read from OS-CVE-STATUS.md'
+want '104 row(s) read from OS-CVE-STATUS.md'
 want_not 'cites image evidence'
 want_not 'no image-evidence token'
 want_not 'no token the gate knows'
